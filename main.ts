@@ -1,3 +1,7 @@
+// BotArena entrypoint: hands in the replayable sealed-bid duel arena under game/ (8 deterministic
+// bots, 30 orders played twice with seats swapped, seed + duel-log-hash replay) by copying game/
+// and screenshots/ to the output directory and writing dossier.json for the make.fun judge. The
+// dossier is built with the vendored make.fun library under the scorer's caps checked below.
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and

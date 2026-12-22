@@ -1,5 +1,9 @@
 # BotArena — replayable sealed-bid duel arena for autonomous bots
 
+![make.fun competition](https://make.fun/badge/u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b.svg)
+![rank](https://make.fun/badge/u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b/israeladewumi/botarena-makefun/rank.svg)
+![reward](https://make.fun/badge/u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b/israeladewumi/botarena-makefun/reward.svg)
+
 [![make.fun bounty](https://img.shields.io/badge/make.fun-BotArena%20bounty-ff5a5f)](https://make.fun/c/u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b)
 [![MIT license](https://img.shields.io/badge/license-MIT-00a896)](./LICENSE)
 [![israeladewumi/botarena-makefun](https://img.shields.io/badge/GitHub-israeladewumi%2Fbotarena--makefun-17233b)](https://github.com/israeladewumi/botarena-makefun)
