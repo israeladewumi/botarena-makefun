@@ -12,9 +12,9 @@ function clampBid(want, state) {
 
 export const BOT_SPRINT = {
   id: 'sprint', name: 'Sprint', colour: '#ff5a5f', glyph: 'SP',
-  tagline: 'Bids cost+1 on everything it can carry — wins volume, thin margin.',
+  tagline: 'Bids cost+2 on everything it can carry — wins volume, thin margin.',
   bid(state) {
-    return clampBid(state.cost + 1, state);
+    return clampBid(state.cost + 2, state);
   },
 };
 
@@ -52,7 +52,8 @@ export const BOT_TAKTIK2 = {
       const avgOppMargin = past.reduce((sum, h) => sum + (h.oppBid - h.size * 3), 0) / past.length;
       const predicted = state.cost + Math.max(1, Math.round(avgOppMargin));
       const undercut = predicted - 1;
-      if (undercut > state.cost) return clampBid(undercut, state);
+      // Never undercut into a starvation margin: below cost+3, fall back to Taktik.
+      if (undercut >= state.cost + 3) return clampBid(undercut, state);
     }
     return BOT_TAKTIK.bid(state);
   },
@@ -82,22 +83,22 @@ export const BOT_SNIPER = {
 
 export const BOT_WALL = {
   id: 'wall', name: 'Wall', colour: '#2563eb', glyph: 'WA',
-  tagline: 'Refuses big low-ceiling loads; small orders at cost+2, capacity always guarded.',
+  tagline: 'Refuses big low-ceiling loads; small orders at cost+3, capacity always guarded.',
   bid(state) {
     if (state.size >= 4 && state.ceiling < state.cost + 8) return null;
     if (state.capacityLeft - state.size < 4 && state.ordersLeft > 8) return null;
-    return clampBid(state.cost + 2, state);
+    return clampBid(state.cost + 3, state);
   },
 };
 
 export const BOT_TEMPO = {
   id: 'tempo', name: 'Tempo', colour: '#db2777', glyph: 'TE',
-  tagline: 'Front-loads: cost+1 for the first 10 orders, then guards what is left.',
+  tagline: 'Front-loads: cost+2 for the first 10 orders, then guards what is left.',
   bid(state) {
-    if (state.orderIndex <= 10) return clampBid(state.cost + 1, state);
-    if (state.orderIndex <= 20) return clampBid(state.cost + 3, state);
-    if (state.ceiling - state.cost < 4) return null;
-    return clampBid(state.cost + 4, state);
+    if (state.orderIndex <= 10) return clampBid(state.cost + 2, state);
+    if (state.orderIndex <= 20) return clampBid(state.cost + 4, state);
+    if (state.ceiling - state.cost < 5) return null;
+    return clampBid(state.cost + 5, state);
   },
 };
 

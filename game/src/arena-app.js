@@ -12,9 +12,9 @@ const params = new URLSearchParams(location.search);
 const state = {
   screen: params.get('screen') || 'arena',
   botA: params.get('a') || 'taktik2',
-  botB: params.get('b') || 'taktik',
-  seed: params.get('seed') || '1012',
-  step: Math.min(60, Math.max(1, parseInt(params.get('step') || '18', 10))),
+  botB: params.get('b') || 'marge',
+  seed: params.get('seed') || '104',
+  step: Math.min(60, Math.max(1, parseInt(params.get('step') || '40', 10))),
   playing: false,
   timer: null,
   compareX: params.get('x') || 'taktik',
@@ -56,7 +56,7 @@ function header() {
   ];
   return `<header class="topbar">
     <div class="logo">BOT<span>ARENA</span></div>
-    <div class="tagline">Sealed-bid delivery duels. 30 orders, seats swapped, every bid replayable.</div>
+    <div class="tagline">30 orders · seats swapped · every bid replayable</div>
     <nav class="tabs">${tabs.map(([id, label]) =>
       `<button data-screen="${id}" class="${state.screen === id ? 'active' : ''}">${label}</button>`).join('')}</nav>
     <div class="seedpill">seed <b>${esc(state.seed)}</b> · log <span class="hash">#${log.hash}</span></div>
@@ -102,14 +102,14 @@ function bidNote(bid, valid, row, isWinner) {
   if (bid === null || bid === undefined) return 'passed this order';
   if (!valid) return 'invalid — does not count';
   if (isWinner) return `earns ${bid} − cost ${row.cost} = <b>+${row.earned} pts</b>`;
-  return `valid, but not the lowest`;
+  return row.seat1Bid === row.seat2Bid ? 'tied — seat priority decides' : 'valid, but not the lowest';
 }
 
 function orderCard(row) {
   const scale = (v) => Math.max(2, Math.min(98, (v / 30) * 100));
   const markers = [
-    { v: row.cost, label: `cost ${row.cost}`, colour: '#ff5a5f' },
-    { v: row.ceiling, label: `ceiling ${row.ceiling}`, colour: '#ffc53d' },
+    { v: row.cost, label: `cost ${row.cost}`, colour: '#ff5a5f', below: true },
+    { v: row.ceiling, label: `ceiling ${row.ceiling}`, colour: '#ffc53d', below: true },
   ];
   if (Number.isInteger(row.seat1Bid)) markers.push({ v: row.seat1Bid, label: `S1 ${row.seat1Bid}`, colour: botById(row.seat1Bot).colour });
   if (Number.isInteger(row.seat2Bid)) markers.push({ v: row.seat2Bid, label: `S2 ${row.seat2Bid}`, colour: botById(row.seat2Bot).colour });
@@ -132,7 +132,7 @@ function orderCard(row) {
     </div>
     <div class="bid-scale">
       <div class="scale-track"></div>
-      ${markers.map((m) => `<div class="scale-marker" style="left:${scale(m.v)}%">
+      ${markers.map((m) => `<div class="scale-marker ${m.below ? 'below' : ''}" style="left:${scale(m.v)}%">
         <div class="pin-label" style="color:${m.colour}">${m.label}</div>
         <div class="pin" style="background:${m.colour}"></div></div>`).join('')}
     </div>
@@ -170,7 +170,7 @@ function controls(step) {
 }
 
 function logTable(step, timeline, count) {
-  const from = Math.max(0, Math.min(step - 1, 60 - count));
+  const from = Math.max(0, step - count);
   const rows = timeline.slice(from, from + count).map((r, i) => {
     const idx = from + i + 1;
     const winner = r.winnerBot ? botById(r.winnerBot).name : 'nobody';
@@ -215,7 +215,7 @@ function arenaScreen() {
   <div class="duel-grid">${cardA}${orderCard(row)}${cardB}</div>
   <section class="card strip-card">${orderStrips(state.step, v.timeline)}${controls(state.step)}</section>
   <div class="bottom-grid">
-    <section class="card"><h2>Duel log <span class="accent">· ${verdict}</span></h2>${logTable(state.step, v.timeline, 5)}</section>
+    <section class="card"><h2>Duel log <span class="accent">· ${verdict}</span></h2>${logTable(state.step, v.timeline, 4)}</section>
     <section class="card"><h2>How a duel works</h2>
       <p class="small" style="font-size:13px;line-height:1.55;margin-top:6px">
       The same <b>30 orders</b> are played <b>twice with seats swapped</b> (60 orders total),
@@ -369,6 +369,10 @@ function compareScreen() {
   <div class="league-grid">
     <section class="card"><h2>Score by opponent <span class="accent">· identical tasks</span></h2>
       <div style="margin-top:8px">${bars}</div>
+      <table style="margin-top:10px"><thead><tr><th>Opponent</th><th>${cmp.botX.name} (X)</th><th>${cmp.botY.name} (Y)</th><th>Y − X</th><th>Opp vs X</th><th>Opp vs Y</th></tr></thead>
+      <tbody>${cmp.perOpponent.map((p) => `<tr><td>${p.opponent.name}</td><td class="num">${p.scoreX}</td><td class="num">${p.scoreY}</td>
+        <td class="num" style="color:${p.diff >= 0 ? '#0e7c86' : '#c2410c'}">${p.diff > 0 ? '+' : ''}${p.diff}</td>
+        <td class="num">${p.oppScoreVsX}</td><td class="num">${p.oppScoreVsY}</td></tr>`).join('')}</tbody></table>
       <p class="small" style="margin-top:7px"><span class="legend-dot" style="background:${cmp.botX.colour}"></span>${cmp.botX.name}
       &nbsp;<span class="legend-dot" style="background:${cmp.botY.colour}"></span>${cmp.botY.name} —
       Y undercuts predicted opponent bids, which pays against Marge and costs against Sniper.</p></section>
